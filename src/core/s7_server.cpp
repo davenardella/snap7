@@ -692,6 +692,8 @@ byte TS7Worker::WriteArea(PReqFunWriteDataItem ReqItemData, PReqFunWriteItem Req
 	}
 	else
 	{
+		pcs = P->cs;
+		pcs->Enter();
 		if (ReqItemPar->TransportSize==S7WLBit)
 		{
 		  if ((ReqItemData->Data[0] & 0x01) != 0)   // bit set
@@ -700,13 +702,10 @@ byte TS7Worker::WriteArea(PReqFunWriteDataItem ReqItemData, PReqFunWriteItem Req
 			  *Target=*Target & (~BitMask[BitIndex]);
 		}
 		else {
-		  // Lock the area
-			pcs = P->cs;
-			pcs->Enter();
 			// Write Data
 			memcpy(Target, &ReqItemData->Data[0], Size);
-			pcs->Leave();
 		};
+		pcs->Leave();
 	}
 	
 	return 0xFF;
